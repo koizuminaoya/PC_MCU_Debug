@@ -1,0 +1,265 @@
+\documentclass[a4paper, landscape, 12pt]{ltjsarticle}
+\usepackage{luatexja} %% https://ja.overleaf.com/learn/latex/Japanese#luatex-ja_package_bundle_with_LuaLaTeX
+
+\usepackage[top=20mm, bottom=10mm, left=10mm, right=10mm]{geometry} % 余白設定
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc, shapes, shadows}
+\usepackage{anyfontsize} % フォントサイズを自在に変える
+\usepackage{comment} % コメント用
+\usepackage{caption} % キャプションの図番号を取り除く
+\usepackage{graphicx} % URLにリンクする
+\usepackage[hidelinks]{hyperref}% URLのリンクの枠を消す
+
+
+% ▼▼▼ この1行でページ番号を消します ▼▼▼
+\pagestyle{empty}
+
+%%
+%% ここから本文
+%% 
+\begin{document}
+\sffamily % 文書全体をサンセリフ（ゴシック系）にする
+
+% --- タイトル部分 ---
+\begin{center}
+    {\fontsize{24pt}{0pt}\selectfont \textbf{特性要因図：パソコンとマイコンを繋ぐ装置が動かない}} \\[10pt]
+    
+    % --- 説明文 ---
+    \begin{minipage}{0.9\textwidth}
+        \large
+        \textbf{【デバッグの心得】} \\
+            装置が動かないときは、\textbf{原因の可能性が高い順（左側の①）」}から順番に、一つずつチェックしていくことが解決への近道です。テスターやシリアルモニタを使いながら、1つ1つ確認しながら進めましょう。
+    \end{minipage}
+\end{center}
+
+\vspace{2mm}
+
+% --- 特性要因図本体 ---
+\begin{tikzpicture}[
+    % デザイン定義
+    % 背骨 (メインの矢印)
+    spine/.style={
+        -Stealth,          % 矢印の形
+        line width=3pt, 
+        color=black!90, 
+        >={Stealth[length=12mm]} % 矢印の頭を大きく
+    },
+    % 大骨 (カテゴリーの矢印)：背骨に向かう
+    rib/.style={
+        Stealth-,          % 始点(背骨側)に矢印をつける
+        line width=2pt, 
+        color=black!70,
+        >={Stealth[length=8mm]}
+    },
+    % 小骨 (各項目の矢印)：大骨に向かう
+    subrib/.style={
+        Stealth-,          % 始点(大骨側)に矢印をつける
+        line width=1.5pt, 
+        color=black!50,
+        >={Stealth[length=5mm]}
+    },    
+    % カテゴリーラベル
+    catlabel/.style={
+        font=\fontsize{16 pt}{22pt}\selectfont\bfseries,
+        align=center, 
+        fill=white, 
+        draw=black!90, 
+        line width=1.5pt,
+        rounded corners=5pt,
+        inner sep=8pt,
+        drop shadow
+    },
+    % チェック項目
+    item/.style={font=\bfseries, anchor=west}
+]
+
+
+    % --- 背骨（メインストリーム） ---
+    \draw[spine] (0, 0) -- (20, 0) node[right, draw, text width=5cm, align=center, rounded corners] {\Large 回路が\\動かない};
+
+    % --- 大骨（カテゴリー）の設定 ---
+    % 上側
+    \coordinate (c1) at (3, 0);     \coordinate (top1) at (1,   5);
+    \coordinate (c2) at (11, 0);    \coordinate (top2) at (9,   5);
+    \coordinate (c5) at (19, 0);    \coordinate (top3) at (17,  5);
+    
+    % 下側
+    \coordinate (c3) at (5, 0);     \coordinate (btm1) at (3,  -5);
+    \coordinate (c4) at (13, 0);    \coordinate (btm2) at (11, -5);
+
+    % --- 描画と項目の追加 ---
+
+    % =============================================
+    % ① 電源・GND（左上） - 最優先チェック
+    % =============================================
+    \draw[rib] (c1) -- (top1) node[above, catlabel] {① 電源・GND};
+    \draw[subrib] ($(c1)!0.90!(top1)$) -- ++(1.5, 0) node[item] {USB ケーブルが給電対応でない};
+    \draw[subrib] ($(c1)!0.80!(top1)$) -- ++(1.5, 0) node[item] {電源スイッチの入れ忘れ};
+    \draw[subrib] ($(c1)!0.70!(top1)$) -- ++(1.5, 0) node[item] {GND共通化忘れ};     
+    \draw[subrib] ($(c1)!0.60!(top1)$) -- ++(1.5, 0) node[item] {電圧が足りない／違う};
+    \draw[subrib] ($(c1)!0.50!(top1)$) -- ++(1.5, 0) node[item] {周辺回路に電源が繋がっていない};
+    
+    
+
+    % =============================================
+    % ② 配線・接触（左下）
+    % =============================================
+    \draw[rib] (c3) -- (btm1) node[below, catlabel] {② 配線・接触不良};
+    \draw[subrib] ($(c3)!0.9!(btm1)$) -- ++(1.5, 0) node[item] {TX / RX の接続ミス};
+    \draw[subrib] ($(c3)!0.8!(btm1)$) -- ++(1.5, 0) node[item] {クロス／ストレート接続ミス};
+    \draw[subrib] ($(c3)!0.7!(btm1)$) -- ++(1.5, 0) node[item] {コネクタが奥まで刺さっていない};
+    \draw[subrib] ($(c3)!0.6!(btm1)$) -- ++(1.5, 0) node[item] {ジャンパ線の断線・接触不良};
+    \draw[subrib] ($(c3)!0.5!(btm1)$) -- ++(1.5, 0) node[item] {ブレッドボード上の列の読み違い};
+
+    % =============================================
+    % ③ 通信設定
+    % =============================================
+    \draw[rib] (c2) -- (top2) node[above, catlabel] {③ パソコン側};
+    \draw[subrib] ($(c2)!0.9!(top2)$) -- ++(1.5, 0) node[item] {COM ポートの選択ミス};
+    \draw[subrib] ($(c2)!0.8!(top2)$) -- ++(1.5, 0) node[item] {ボーレートが違う};
+    \draw[subrib] ($(c2)!0.7!(top2)$) -- ++(1.5, 0) node[item] {WiFiのSSID};
+    \draw[subrib] ($(c2)!0.6!(top2)$) -- ++(1.5, 0) node[item] {ドライバ};
+    \draw[subrib] ($(c2)!0.5!(top2)$) -- ++(1.5, 0) node[item] {別のソフトが通信している};
+    
+
+    % =============================================
+    % ④ マイコン・プログラム（右下）
+    % =============================================
+    \draw[rib] (c4) -- (btm2) node[below, catlabel] {④ 設計・知識};
+    \draw[subrib] ($(c4)!0.9!(btm2)$) -- ++(1.5, 0) node[item] {回路図を間違えている};
+    \draw[subrib] ($(c4)!0.8!(btm2)$) -- ++(1.5, 0) node[item] {電流(が足らない)};
+    \draw[subrib] ($(c4)!0.7!(btm2)$) -- ++(1.5, 0) node[item] {ブレッドボードの使い方の誤り};
+    \draw[subrib] ($(c4)!0.6!(btm2)$) -- ++(1.5, 0) node[item] {プルアップ・パスコン};
+    \draw[subrib] ($(c4)!0.5!(btm2)$) -- ++(1.5, 0) node[item] {ロジック電圧};
+    \draw[subrib] ($(c4)!0.4!(btm2)$) -- ++(1.5, 0) node[item] {リセット条件};
+    \draw[subrib] ($(c4)!0.3!(btm2)$) -- ++(1.5, 0) node[item] {ピンアサイン};
+    \draw[subrib] ($(c4)!0.2!(btm2)$) -- ++(1.5, 0) node[item] {プルアップ・パスコン};
+
+
+    % =============================================
+    % ⑤ Rasberry Pi 
+    % =============================================
+    \draw[rib] (c5) -- (top3) node[above, catlabel] {⑤ マイコン};
+    \draw[subrib] ($(c5)!0.90!(top3)$) -- ++(1.5, 0) node[item] {ソフトが入ってない};
+    \draw[subrib] ($(c5)!0.80!(top3)$) -- ++(1.5, 0) node[item] {ソフトウェアのバグ};
+    \draw[subrib] ($(c5)!0.70!(top3)$) -- ++(1.5, 0) node[item] {ピン指定が違う};
+    \draw[subrib] ($(c5)!0.60!(top3)$) -- ++(1.5, 0) node[item] {電源が入ってない};
+    \draw[subrib] ($(c5)!0.50!(top3)$) -- ++(1.5, 0) node[item] {setup / loop の処理ミス};
+    \draw[subrib] ($(c5)!0.40!(top3)$) -- ++(1.5, 0) node[item] {送受信処理のバグ};
+
+\end{tikzpicture}
+
+%
+% QRコード埋め込み
+%  GitHub
+%  https://github.com/koizuminaoya/breadboardDebug
+\begin{tikzpicture}[remember picture,overlay]
+  \node[anchor=south east,
+        xshift= -20mm,
+        yshift=  20mm] at (current page.south east)
+        {
+        \begin{minipage}{40mm}
+            \centering
+            \href{https://github.com/koizuminaoya/breadboardDebug}{
+            \includegraphics[width=40mm]{img/GitHub_breadboardDebug.png}
+            }
+            \vspace{1mm}
+            {\footnotesize 本資料のリポジトリ\\GitHub}
+        \end{minipage}
+        };
+\end{tikzpicture}
+
+
+
+%%
+%% 更新日を記入する
+%% 
+\vfill
+\hfill \small 更新日: \today 
+
+\begin{comment}
+
+\newpage
+
+
+
+\begin{center}
+    {\fontsize{24pt}{0pt}\selectfont \textbf{回路初心者が見直すべき YouTube リスト}} \\[10pt]
+    
+    % --- 説明文 ---
+    \begin{minipage}{0.9\textwidth}
+        \large
+        \textbf{【知識の習得】} \\
+        インタラクションシステムの設計では、マイコンおの接続でつまずいた時やわからないことがある時は、基本的な知識を見直しましょう。
+わからない時は、先輩や先生に相談して、原因追求の手順を学びましょう。
+    \end{minipage}
+\end{center}
+
+
+
+% ----------------------------------------
+% 上段
+% ----------------------------------------
+\begin{figure}[ht]
+  \centering
+  \begin{minipage}[b]{0.24\columnwidth}
+    \centering
+    \href{https://www.youtube.com/watch?v=Oiyc06vAxoM}{\includegraphics[width=45mm]{img/How2DMM.png}}
+    \caption*{デジタルマルチメータ\\使い方}
+  \end{minipage}%
+  \hspace{2mm}%
+  \begin{minipage}[b]{0.24\columnwidth}
+    \centering
+    \href{https://www.youtube.com/watch?v=hST5hSvnf_o}{\includegraphics[width=45mm]{img/How2breadboard.png}}
+    \caption*{ブレッドボードの使い方\\【初心者向け】}
+  \end{minipage}%
+  \hspace{2mm}%
+  \begin{minipage}[b]{0.24\columnwidth}
+    \centering
+    \href{https://youtu.be/gUanuYbY0Lw?si=l7XW5_b5rN2pgpZA&t=170 external_link}{\includegraphics[width=45mm]{img/how2oscilloscope.png}}
+    {\caption*{オシロスコープの\\基本的な使い方}}
+  \end{minipage}%
+  \hspace{2mm}%
+  \begin{minipage}[b]{0.24\columnwidth}
+    \centering
+    \href{https://www.youtube.com/watch?v=Qmh3hsJoz24}{\includegraphics[width=45mm]{img/wirestripper.png}}
+    \caption*{ワイヤーストリッパーの\\使い方}
+  \end{minipage}%
+\end{figure}
+
+% ----------------------------------------
+% 下段
+% ----------------------------------------
+\begin{figure}[ht]
+    \centering
+    
+    \begin{minipage}[b]{0.24\columnwidth}
+        \centering
+        \href{https://youtu.be/GylWvqeNnhs?si=J8i-75eDbgA28qz6}{\includegraphics[width=45mm]{img/debug_w_DMM.png}}
+        \caption*{テスターを用いた\\回路チェック手順}
+    \end{minipage}%
+    \hspace{2mm}% 
+    \begin{minipage}[b]{0.24\columnwidth}
+        \centering
+        \href{https://youtu.be/D-R21fMsS5g}{\includegraphics[width=45mm]{img/soldering.png}}
+        \caption*{はんだ付け手順\\初心者向け}
+    \end{minipage}%
+    \hspace{2mm}% 
+    \begin{minipage}[b]{0.24\columnwidth}
+        \centering
+        \href{https://youtu.be/NBAlvphDdOs?si=4FJ-Rjs8-pynXgfv}{\includegraphics[width=45mm]{img/heatGun.png}}%
+        \caption*{熱収縮チューブの\\使い方}
+    \end{minipage}%
+    \hspace{2mm}%  
+    \begin{minipage}[b]{0.24\columnwidth}
+        \centering
+        \href{https://www.youtube.com/watch?v=-CE_2HUecYM}{\includegraphics[width=45mm]{img/how2connector.png}}%
+        \caption*{XHコネクタ圧着\\取り付け方法}%
+    \end{minipage}%
+\end{figure}
+
+\end{comment}
+
+
+\end{document}
+
